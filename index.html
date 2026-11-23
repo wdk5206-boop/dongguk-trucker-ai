@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>동국 트럭커 AI 1.1 | 클라우드 운송장부</title>
+<title>동국 트럭커 AI 1.2 | 클라우드 운송장부</title>
 <style>
 :root{font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#17243a;background:#f2f5f9}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1000px;margin:auto;padding:22px 14px 50px}header{background:#142b4a;color:white;padding:24px;border-radius:16px;margin-bottom:18px}h1{margin:0;font-size:clamp(24px,5vw,34px)}header p{margin:8px 0 0;color:#d4e3f7}.panel{background:white;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 16px #17243a0b}h2{font-size:20px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;min-width:0}.full{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}button{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer;background:#1b66c9;color:white}button.secondary{background:#e8eef7;color:#17365d}button.danger{background:#a52631}button.small{padding:7px 10px;font-size:13px}button:disabled{opacity:.5;cursor:not-allowed}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#eef4ff;padding:14px;border-radius:11px}.stat span{display:block;font-size:13px}.stat strong{display:block;font-size:clamp(17px,3vw,24px);margin-top:6px;overflow-wrap:anywhere}.stat.net{background:#e9f8ee}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:770px;font-size:14px}th,td{text-align:left;border-bottom:1px solid #e5eaf1;padding:11px 8px;white-space:nowrap}th{background:#f6f8fb}td.num,th.num{text-align:right}.muted{color:#64748b;font-size:13px}.foot{margin-top:18px;line-height:1.65}.warning{background:#fff5dc;padding:12px;border-radius:10px;color:#72521b}.positive{color:#11723c}.negative{color:#b4232f}.status{padding:11px 13px;border-radius:10px;background:#edf3fb;margin:10px 0}.hidden{display:none!important}@media(max-width:560px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}.panel{padding:15px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>🚛 동국 트럭커 AI 1.1</h1><p>40대 트럭커의 운송장부 · PC와 휴대폰에서 함께</p></header>
+<header><h1>🚛 동국 트럭커 AI 1.2</h1><p>40대 트럭커의 운송장부 · PC와 휴대폰에서 함께</p></header>
 <section class="panel"><h2>구글 로그인 · 클라우드 연결</h2><div id="authStatus" class="status" role="status">Firebase 연결 준비 중…</div><div class="actions"><button type="button" id="loginBtn" disabled>구글 계정으로 로그인</button><button type="button" id="logoutBtn" class="secondary hidden">로그아웃</button></div><p class="muted">로그인한 계정의 기록만 표시합니다. Firebase 보안 규칙도 사용자별 접근을 허용하도록 설정해야 합니다.</p></section>
 <section class="panel hidden" id="migrationPanel"><h2>기존 장부 옮기기</h2><p id="migrationText"></p><div class="actions"><button type="button" id="importBtn">이 기기의 기존 기록을 클라우드로 복사</button><button type="button" id="localBackupBtn" class="secondary">기존 기록 CSV 백업</button></div><p class="muted">중복된 기록 ID는 덮어쓰지 않습니다. 옮긴 뒤에도 브라우저의 원본 기록은 삭제하지 않습니다.</p></section>
+<section class="panel"><h2>💬 말하듯 운송 입력 (시험 기능)</h2><p class="muted">예: 오늘 충주에서 세종 운송, 운임 20만원, 톨비 8천원, 주유비 0원, 식대 0원, 기타비용 0원</p><label for="chatEntry" class="muted">운송 내용</label><textarea id="chatEntry" rows="3" maxlength="700" style="display:block;width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:inherit;resize:vertical" placeholder="오늘 충주에서 세종, 운임 20만원, 톨비 8천원"></textarea><div class="actions"><button id="parseEntry" type="button">입력칸에 정리하기</button></div><div id="parseStatus" class="status" role="status">입력 내용을 분석해 아래 운송 입력칸에 옮깁니다. 자동 저장은 하지 않습니다.</div></section>
 <section class="panel"><h2>운송 기록 입력</h2>
 <form id="entryForm"><div class="grid">
 <div class="field"><label for="date">운송 날짜</label><input type="date" id="date" required></div>
@@ -27,7 +28,7 @@
 </div><div class="actions"><button id="saveBtn" type="submit" disabled>기록 저장하기</button><button type="reset" class="secondary">입력칸 초기화</button></div></form></section>
 <section class="panel"><h2>전체 기록 합계</h2><div class="stats"><div class="stat"><span>총매출</span><strong id="totalFare">0원</strong></div><div class="stat"><span>총지출</span><strong id="totalCost">0원</strong></div><div class="stat net"><span>운행 수익 (매출 − 입력 지출)</span><strong id="totalNet">0원</strong></div></div><p class="muted">로그인한 계정에 저장된 기록 전체의 합계입니다. 세금·보험료 등 미입력 비용은 포함되지 않습니다.</p></section>
 <section class="panel"><h2>운송 기록 목록</h2><div class="tablewrap"><table><thead><tr><th>날짜</th><th>운송 구간</th><th class="num">운임</th><th class="num">지출</th><th class="num">운행 수익</th><th>메모</th><th>관리</th></tr></thead><tbody id="entries"><tr><td colspan="7">로그인 후 기록이 표시됩니다.</td></tr></tbody></table></div><div class="actions"><button type="button" id="exportCsv" class="secondary" disabled>CSV 파일로 백업</button><button type="button" id="clearAll" class="danger" disabled>전체 기록 삭제</button></div></section>
-<div class="foot"><p class="warning"><strong>중요:</strong> 처음 사용하기 전에 Firebase 웹 설정값과 Firestore 보안 규칙을 확인하세요. 기록은 로그인한 계정의 클라우드에 저장됩니다. 네트워크 오류에 대비해 CSV 백업도 정기적으로 보관하세요. 공개된 GitHub 코드에 비밀번호나 서비스 계정 비밀키를 넣지 마세요.</p><p class="muted">동국 트럭커 AI 1.1 · Firebase 클라우드 연동 버전</p></div>
+<div class="foot"><p class="warning"><strong>중요:</strong> 처음 사용하기 전에 Firebase 웹 설정값과 Firestore 보안 규칙을 확인하세요. 기록은 로그인한 계정의 클라우드에 저장됩니다. 네트워크 오류에 대비해 CSV 백업도 정기적으로 보관하세요. 공개된 GitHub 코드에 비밀번호나 서비스 계정 비밀키를 넣지 마세요.</p><p class="muted">동국 트럭커 AI 1.2 · Firebase 클라우드 연동 버전</p></div>
 </div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
@@ -107,10 +108,56 @@ $('loginBtn').addEventListener('click',async()=>{
  try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){alert('로그인 실패: '+e.message+'\n팝업 차단 여부와 Firebase 승인 도메인을 확인하세요.')}
 });
 $('logoutBtn').addEventListener('click',async()=>{try{await signOut(auth)}catch(e){alert('로그아웃 실패: '+e.message)}});
+// Offline phrase parser. This is not a connection to ChatGPT or an AI service.
+function parseKoreanAmount(raw){
+ const v=raw.replace(/,/g,'').replace(/\s/g,'');
+ if(!v)return null;
+ let total=0, found=false;
+ const unit=/([0-9]+(?:\.[0-9]+)?)(억|만|천|백)?(?:원)?/g;
+ let m, consumed='';
+ while((m=unit.exec(v))!==null){
+  if(!m[0])break;
+  consumed+=m[0];found=true;
+  const mul=({억:100000000,만:10000,천:1000,백:100})[m[2]]||1;
+  total+=Number(m[1])*mul;
+ }
+ return found&&consumed===v&&Number.isSafeInteger(total)&&total>=0?total:null;
+}
+function parseFreight(text){
+ const t=text.replace(/\s+/g,' ').trim();
+ const result={values:{},issues:[],found:[]};
+ const date=t.match(/(20\d{2})[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})일?/);
+ if(date){const iso=`${date[1]}-${date[2].padStart(2,'0')}-${date[3].padStart(2,'0')}`;const d=new Date(iso+'T12:00:00');if(!Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===iso){result.values.date=iso;result.found.push('날짜')}else result.issues.push('날짜를 확인해 주세요');}
+ else if(/오늘/.test(t)){const d=new Date();result.values.date=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);result.found.push('오늘 날짜')}
+ else if(/어제/.test(t)){const d=new Date(Date.now()-86400000);result.values.date=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);result.found.push('어제 날짜')}
+ else result.issues.push('운송 날짜가 없어 직접 확인해야 합니다');
+ const route=t.match(/(?:^|[,，\s])([^,，\s]+?)\s*(?:에서|→|->|~)\s*([^,，\s]+?)(?:까지|으로|로)?(?=\s|[,，]|$)/);
+ if(route){const from=route[1].replace(/(?:운송|오늘|어제)$/,'');const to=route[2].replace(/(?:운송|하차|상차)$/,'');if(from&&to&&from.length<=80&&to.length<=80){result.values.routeFrom=from;result.values.routeTo=to;result.found.push('상차지·하차지')}}
+ if(!result.values.routeFrom)result.issues.push('상차지와 하차지를 확인해 주세요');
+ const fields=[['fare',/(?:운임|매출|운송비)\s*[:：]?\s*([\d,.\s]+(?:억|만|천|백|원|\d)*)/g,'운임'],['fuel',/(?:주유비|기름값|유류비)\s*[:：]?\s*([\d,.\s]+(?:억|만|천|백|원|\d)*)/g,'주유비'],['toll',/(?:톨비|통행료|톨게이트비)\s*[:：]?\s*([\d,.\s]+(?:억|만|천|백|원|\d)*)/g,'톨비'],['meal',/(?:식대|밥값)\s*[:：]?\s*([\d,.\s]+(?:억|만|천|백|원|\d)*)/g,'식대'],['other',/(?:기타비용|기타 비용)\s*[:：]?\s*([\d,.\s]+(?:억|만|천|백|원|\d)*)/g,'기타비용']];
+ for(const [key,re,label] of fields){let m;const matches=[];while((m=re.exec(t))!==null){const amount=parseKoreanAmount(m[1].trim());if(amount!==null)matches.push(amount)}if(matches.length===1){result.values[key]=matches[0];result.found.push(label)}else if(matches.length>1)result.issues.push(label+' 금액이 여러 개입니다')}
+ if(result.values.fare===undefined)result.issues.push('운임 금액을 확인해 주세요');
+ for(const [key,,label] of fields.slice(1)){if(result.values[key]===undefined)result.issues.push(label+' 미입력 (0원으로 확정하지 않음)')}
+ return result;
+}
+$('parseEntry').addEventListener('click',()=>{
+ const text=$('chatEntry').value.trim();if(!text){$('parseStatus').textContent='운송 내용을 먼저 입력해 주세요.';return}
+ const parsed=parseFreight(text);
+ for(const [key,value] of Object.entries(parsed.values))$(key).value=value;
+ // Never silently convert an unspecified expense into a recorded zero.
+ for(const key of ['fuel','toll','meal','other'])if(parsed.values[key]===undefined)$(key).value='';
+ if(parsed.values.fare===undefined)$('fare').value='';
+ if(!parsed.values.date)$('date').value='';
+ if(!parsed.values.routeFrom){$('routeFrom').value='';$('routeTo').value=''}
+ $('memo').value='';
+ $('parseStatus').textContent='인식: '+(parsed.found.join(', ')||'없음')+' | 확인 필요: '+(parsed.issues.join('; ')||'없음')+'. 아래 입력칸을 확인하고 저장 버튼을 눌러주세요.';
+ $('entryForm').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
 $('entryForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!user||!loaded||busy)return;
  const get=id=>$(id).value.trim(),num=id=>Number(get(id));
- if(['fare','fuel','toll','meal','other'].some(id=>!Number.isSafeInteger(num(id))||num(id)<0)){alert('금액은 0 이상의 정수로 입력해 주세요.');return}
+ if(['fare','fuel','toll','meal','other'].some(id=>get(id)===''||!Number.isSafeInteger(num(id))||num(id)<0)){alert('금액은 0 이상의 정수로 입력해 주세요.');return}
  const r={id:crypto.randomUUID(),date:get('date'),from:get('routeFrom'),to:get('routeTo'),fare:num('fare'),fuel:num('fuel'),toll:num('toll'),meal:num('meal'),other:num('other'),memo:get('memo')};
  busy=true;render();try{await setDoc(doc(entryCollection(),r.id),r);$('entryForm').reset();setToday();alert('클라우드에 기록이 저장되었습니다.')}catch(err){alert('저장 실패: '+err.message)}finally{busy=false;render()}
 });
