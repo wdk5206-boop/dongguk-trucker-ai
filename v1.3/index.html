@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://dongguk-trucker-ai.firebaseapp.com; frame-src https://dongguk-trucker-ai.firebaseapp.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동국 트럭커 AI 1.3 | 클라우드 운송장부</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#17243a;background:#f2f5f9}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1000px;margin:auto;padding:22px 14px 50px}header{background:#142b4a;color:white;padding:24px;border-radius:16px;margin-bottom:18px}h1{margin:0;font-size:clamp(24px,5vw,34px)}header p{margin:8px 0 0;color:#d4e3f7}.panel{background:white;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 16px #17243a0b}h2{font-size:20px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white;min-width:0}.field input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;min-width:0}.full{grid-column:1/-1}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}button{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer;background:#1b66c9;color:white}button.secondary{background:#e8eef7;color:#17365d}button.danger{background:#a52631}button.small{padding:7px 10px;font-size:13px}button:disabled{opacity:.5;cursor:not-allowed}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#eef4ff;padding:14px;border-radius:11px}.stat span{display:block;font-size:13px}.stat strong{display:block;font-size:clamp(17px,3vw,24px);margin-top:6px;overflow-wrap:anywhere}.stat.net{background:#e9f8ee}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:770px;font-size:14px}th,td{text-align:left;border-bottom:1px solid #e5eaf1;padding:11px 8px;white-space:nowrap}th{background:#f6f8fb}td.num,th.num{text-align:right}.muted{color:#64748b;font-size:13px}.foot{margin-top:18px;line-height:1.65}.warning{background:#fff5dc;padding:12px;border-radius:10px;color:#72521b}.positive{color:#11723c}.negative{color:#b4232f}.status{padding:11px 13px;border-radius:10px;background:#edf3fb;margin:10px 0}.hidden{display:none!important}@media(max-width:560px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}.panel{padding:15px}}
+
+#entries td{vertical-align:top}#entries .muted{display:inline-block;white-space:normal;max-width:310px;line-height:1.7}
+@media(max-width:560px){
+.broker-table,.settlement-table{min-width:0}.broker-table thead,.settlement-table thead{display:none}
+.broker-table tbody,.settlement-table tbody{display:block}.broker-table tr,.settlement-table tr{display:block;border:1px solid #e5eaf1;border-radius:10px;padding:10px;margin:10px 0}
+.broker-table td,.settlement-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;align-items:center}
+.broker-table td[data-label]::before,.settlement-table td[data-label]::before{content:attr(data-label);font-weight:700;color:#64748b;flex-shrink:0}
+}
+
+button,input,select{min-height:44px}nav.actions a{display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border-radius:9px;background:#e8eef7;color:#17365d;text-decoration:none;font-weight:700}.confirm-line{display:flex;align-items:center;gap:10px;margin-top:12px}.confirm-line input{width:22px;height:22px;min-height:22px;flex-shrink:0}.maintenance-table td{vertical-align:top;max-width:220px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:560px){.maintenance-table{min-width:0}.maintenance-table thead{display:none}.maintenance-table tbody,.maintenance-table tr{display:block}.maintenance-table tr{border:1px solid #e5eaf1;border-radius:10px;padding:10px;margin:10px 0}.maintenance-table td{max-width:none;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:7px 3px}.maintenance-table td[data-label]::before{content:attr(data-label);font-weight:700;color:#64748b;flex-shrink:0}}
+a[href^="tel:"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="status" role="note"><span id="environmentNote">운영 1.3 · 기존 운영 장부 사용 · 문자 입력</span></div>
+<section class="panel"><h2>운영 환경 점검</h2><p class="muted">현재 연결 설정이 승인된 운영 프로젝트와 일치하는지 확인합니다.</p><button type="button" id="checkIsolation">운영 프로젝트 확인</button><div id="isolationResult" class="status" role="status">점검 전</div></section>
+<header><h1>🚛 동국 트럭커 AI 1.3</h1><p>40대 트럭커의 운송장부 · PC와 휴대폰에서 함께</p></header>
+<p class="warning" role="note">안전을 위해 반드시 정차한 상태에서 입력하세요. 운전 중 화면이나 마이크를 조작하지 마세요.</p><nav class="actions" aria-label="주요 메뉴"><a href="#transportEntry">운송 입력</a><a href="#maintenancePanel">차량 정비관리</a><a href="#businessPanel">사업 수익·지출</a></nav>
+<section class="panel"><h2 id="connectionHeading">구글 로그인 · 클라우드 연결</h2><div id="authStatus" class="status" role="status">Firebase 연결 준비 중…</div><div class="actions"><button type="button" id="loginBtn" disabled>구글 계정으로 로그인</button><button type="button" id="logoutBtn" class="secondary hidden">로그아웃</button></div><p class="muted" id="connectionNote">로그인한 계정의 기록만 표시합니다. Firebase 보안 규칙도 사용자별 접근을 허용하도록 설정해야 합니다.</p></section>
+<section class="panel hidden" id="migrationPanel"><h2>기존 장부 옮기기</h2><p id="migrationText"></p><div class="actions"><button type="button" id="importBtn">이 기기의 기존 기록을 클라우드로 복사</button><button type="button" id="localBackupBtn" class="secondary">기존 기록 CSV 백업</button></div><p class="muted">중복된 기록 ID는 덮어쓰지 않습니다. 옮긴 뒤에도 브라우저의 원본 기록은 삭제하지 않습니다.</p></section>
+<section class="panel"><h2>💬 말하듯 운송 입력 (시험 기능)</h2><p class="muted">예: 오늘 충주에서 세종 운송, 운임 20만원, 톨비 8천원, 주유비 0원, 식대 0원, 기타비용 0원</p><label for="chatEntry" class="muted">운송 내용</label><textarea id="chatEntry" rows="3" maxlength="700" style="display:block;width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:inherit;resize:vertical" placeholder="오늘 충주에서 세종, 운임 20만원, 톨비 8천원"></textarea><div class="actions"><button id="parseEntry" type="button">입력칸에 정리하기</button></div><div class="actions"><button type="button" id="freightVoiceStart" class="secondary">운송 음성 입력</button><button type="button" id="freightVoiceStop" class="secondary" disabled>음성 입력 중지</button></div><p class="muted">브라우저의 한국어 음성 인식을 사용합니다. 브라우저에 따라 음성이 인식 서비스로 전송될 수 있습니다. 유료 API 키는 사용하지 않습니다.</p><p id="freightVoiceStatus" class="status" role="status"></p><div id="parseStatus" class="status" role="status">입력 내용을 분석해 아래 운송 입력칸에 옮깁니다. 자동 저장은 하지 않습니다.</div></section>
+<section class="panel" id="transportEntry"><h2 id="formHeading">운송 기록 입력</h2>
+<form id="entryForm"><div class="grid">
+<div class="field"><label for="date">운송 날짜</label><input type="date" id="date" required min="0001-01-01" max="9999-12-31"></div>
+<div class="field"><label for="routeFrom">상차지</label><input id="routeFrom" placeholder="예: 충주" required maxlength="80"></div>
+<div class="field"><label for="routeTo">하차지</label><input id="routeTo" placeholder="예: 세종" required maxlength="80"></div>
+<div class="field"><label for="fare">운임 (원)</label><input type="number" id="fare" min="0" step="1" value="0" required></div>
+<div class="field"><label for="fuel">주유비 (원)</label><input type="number" id="fuel" min="0" step="1" value="0" required></div>
+<div class="field"><label for="toll">톨비 (원)</label><input type="number" id="toll" min="0" step="1" value="0" required></div>
+<div class="field"><label for="meal">식대 (원)</label><input type="number" id="meal" min="0" step="1" value="0" required></div>
+<div class="field"><label for="other">기타 비용 (원)</label><input type="number" id="other" min="0" step="1" value="0" required></div>
+<div class="field"><label for="entryBroker">알선소 (선택)</label><select id="entryBroker"><option value="">미지정</option></select></div><div class="field"><label>담당자 · 전화번호</label><div id="entryBrokerPhone" class="status">알선소를 선택하세요.</div></div>
+<div class="field full"><label for="memo">메모 (선택)</label><input id="memo" maxlength="160" placeholder="예: 지게차 작업, 하차 대기 등"></div>
+</div><div class="actions"><button id="saveBtn" type="submit" disabled>기록 저장하기</button><button id="resetBtn" type="reset" class="secondary">입력칸 초기화</button><button id="cancelEditBtn" type="button" class="secondary hidden">수정 취소</button></div></form></section>
+
+<section class="panel"><h2>알선소 관리</h2><p id="billingNotice" class="warning" role="status"></p>
+<form id="brokerForm"><div class="grid">
+<div class="field"><label for="brokerName">알선소 이름</label><input id="brokerName" required maxlength="80"></div>
+<div class="field"><label for="brokerContact">담당자 이름</label><input id="brokerContact" required maxlength="80"></div>
+<div class="field"><label for="brokerPhone">전화번호</label><input id="brokerPhone" type="tel" required maxlength="30" placeholder="010-1234-5678"></div>
+<div class="field"><label for="brokerKind">정산 방식</label><select id="brokerKind"><option value="general">일반 · 건별 입금</option><option value="toplogis">탑로지스 · 다음 달 20일</option></select></div>
+</div><div class="actions"><button id="brokerSave">알선소 등록</button><button id="brokerCancel" type="reset" class="secondary">입력 초기화</button></div></form>
+<div class="tablewrap"><table class="broker-table"><thead><tr><th>알선소</th><th>담당자</th><th>전화 연결</th><th>정산 방식</th><th>관리</th></tr></thead><tbody id="brokers"></tbody></table></div></section>
+<section class="panel"><h2>입금 관리</h2><p class="muted">운송 건별 누적 입금액을 기록합니다. 추가 입금 시 기존 입금을 더한 합계와 가장 최근 실제 입금일을 입력하세요. 날짜는 예정일과 별도로 보관합니다.</p>
+<div class="stats"><div class="stat"><span>실제 입금 합계</span><strong id="receivedTotal">0원</strong></div><div class="stat"><span>잔여 미수금</span><strong id="remainingTotal">0원</strong></div></div>
+<form id="receiptForm"><div class="grid">
+<div class="field full"><label for="receiptEntry">운송 기록 선택</label><select id="receiptEntry" required></select><p id="receiptSummary" class="status"></p></div>
+<div class="field"><label for="receiptAmount">누적 실제 입금액 (원)</label><input id="receiptAmount" type="number" min="0" step="1" required></div>
+<div class="field"><label for="receiptDate">최근 실제 입금일 (입금액 0원이면 비움)</label><input id="receiptDate" type="date" min="0001-01-01" max="9999-12-31"></div>
+</div><div class="actions"><button id="receiptSave">입금 정보 저장</button></div></form></section>
+<section class="panel"><h2>탑로지스 월별 정산</h2><p class="muted">운송월별 합계를 다음 달 20일 예정으로 표시합니다. 예정일이 되어도 입금 완료로 자동 처리하지 않습니다. 건별 부분입금은 위 입금 관리에서 기록하세요.</p>
+<div class="tablewrap"><table class="settlement-table"><thead><tr><th>운송월</th><th>건수</th><th>예정일</th><th>운임 합계</th><th>실제 입금</th><th>미수금</th><th>실제 입금일</th><th>관리</th></tr></thead><tbody id="settlements"></tbody></table></div>
+<form id="settlementForm" class="hidden"><p id="settlementSummary" class="status"></p><div class="field"><label for="settlementDate">이번 잔액의 실제 입금일</label><input id="settlementDate" type="date" required min="0001-01-01" max="9999-12-31"></div><p class="muted">선택한 월의 표시된 미입금·부분입금 건만 잔액 전액 입금으로 처리합니다. 실제 통장 입금을 확인한 뒤 저장하세요.</p><div class="actions"><button id="settlementSave">실제 입금 확인 후 월 잔액 정산</button><button id="settlementCancel" type="button" class="secondary">취소</button></div></form></section>
+
+
+<section class="panel" id="maintenancePanel"><h2>차량 정비관리</h2><p id="maintenanceNotice" class="warning" role="status"></p><p id="maintenanceError" role="alert" class="negative"></p>
+<label for="maintenanceText">정비 내용 (음성 또는 텍스트)</label><textarea id="maintenanceText" rows="3" maxlength="1000" style="display:block;width:100%;font:inherit;padding:12px;border:1px solid #cbd5e1;border-radius:9px" placeholder="오늘 주행거리 108만 킬로, 엔진오일 교환했고 정비비 45만 원."></textarea>
+<div class="actions"><button type="button" id="maintenanceVoiceStart" class="secondary">정비 음성 입력</button><button type="button" id="maintenanceVoiceStop" class="secondary" disabled>음성 입력 중지</button><button type="button" id="maintenanceParse">정비 입력칸에 분류하기</button></div>
+<p class="muted">정차 상태에서 사용하세요. 브라우저에 따라 음성이 인식 서비스로 전송될 수 있습니다. 미지원·권한 거부 시 텍스트로 입력할 수 있습니다.</p><p id="maintenanceVoiceStatus" class="status" role="status"></p><p id="maintenanceParseStatus" class="status" role="status">분류는 입력칸에만 반영합니다. 내용 확인 후 최종 저장하세요.</p>
+<form id="maintenanceForm"><div class="grid">
+<div class="field"><label for="maintenanceDate">정비 날짜 *</label><input id="maintenanceDate" type="date" required min="0001-01-01" max="9999-12-31"></div>
+<div class="field"><label for="maintenanceKm">누적 주행거리 (km) *</label><input id="maintenanceKm" type="number" min="0" step="1" required inputmode="numeric"></div>
+<div class="field"><label for="maintenanceItem">정비 항목 선택 또는 직접 입력 *</label><input id="maintenanceItem" list="maintenanceItems" maxlength="80" required placeholder="엔진오일 교환"><datalist id="maintenanceItems"></datalist></div>
+<div class="field"><label for="maintenanceParts">교환 부품 (선택)</label><input id="maintenanceParts" maxlength="160"></div>
+<div class="field"><label for="maintenanceShop">정비업체 (선택)</label><input id="maintenanceShop" maxlength="80"></div>
+<div class="field"><label for="maintenancePhone">업체 전화번호 (선택)</label><input id="maintenancePhone" type="tel" maxlength="30"></div>
+<div class="field"><label for="maintenanceCost">정비 비용 (원) *</label><input id="maintenanceCost" type="number" min="0" step="1" required inputmode="numeric"></div>
+<div class="field"><label for="maintenanceCycleMonths">사용자 지정 교환주기 (개월, 선택)</label><input id="maintenanceCycleMonths" type="number" min="0" max="1200" step="1" placeholder="예: 6"></div>
+<div class="field"><label for="maintenanceCycleKm">사용자 지정 교환주기 (km, 선택)</label><input id="maintenanceCycleKm" type="number" min="0" step="1" placeholder="예: 20000"></div>
+<div class="field full"><label for="maintenanceMemo">메모 (선택)</label><input id="maintenanceMemo" maxlength="300"></div>
+</div><p class="muted">주기는 직접 지정한 값만 사용합니다. 빈칸·0은 주기 미설정이며, 월말 예정일은 해당 월 말일에 맞춥니다. 정비비를 운송의 기타 비용에 다시 입력하면 중복 비용이 되므로 구분해 입력하세요.</p><label class="confirm-line"><input id="maintenanceConfirmed" type="checkbox" required>정비 날짜·주행거리·항목·비용과 분류 결과를 확인했습니다.</label>
+<div class="actions"><button id="maintenanceSave" disabled>확인 후 정비 기록 저장</button><button id="maintenanceReset" type="reset" class="secondary">정비 입력 초기화</button><button id="maintenanceCancel" type="button" class="secondary hidden">정비 수정 취소</button></div></form>
+<h3>정비 기록 조회</h3><div class="grid"><div class="field"><label for="maintenanceSearch">전체 정비 기록에서 항목 검색</label><input id="maintenanceSearch" type="search" placeholder="엔진오일, 타이어 등"></div><div class="field"><label for="maintenanceMonth">월 정비비 합계 선택</label><input id="maintenanceMonth" type="month" min="0001-01" max="9999-12"></div><div class="field"><label for="maintenanceYear">연도 정비비 합계 선택</label><input id="maintenanceYear" type="number" min="1" max="9999" step="1"></div></div>
+<div class="stats"><div class="stat"><span>선택 월 전체 정비비</span><strong id="maintenanceMonthlyTotal">확인 대기</strong></div><div class="stat"><span>선택 연도 전체 정비비</span><strong id="maintenanceYearlyTotal">확인 대기</strong></div></div><p class="muted">항목 검색은 목록에만 적용됩니다. 위 합계는 해당 월·연도 전체 정비비입니다.</p>
+<div class="tablewrap"><table class="maintenance-table"><thead><tr><th>날짜</th><th>주행거리</th><th>항목</th><th>부품</th><th>업체·전화</th><th>비용</th><th>메모</th><th>관리</th></tr></thead><tbody id="maintenanceEntries"></tbody></table></div>
+<h3>항목별 최근 정비와 다음 예정</h3><p class="muted">항목별 최신 정비 기록에 입력한 주기를 기준으로 계산합니다. 실제 차량의 주행거리는 자동 수집하지 않습니다.</p><div class="tablewrap"><table class="maintenance-table"><thead><tr><th>항목</th><th>최근 날짜</th><th>최근 km</th><th>다음 날짜</th><th>다음 km</th></tr></thead><tbody id="maintenanceSchedule"></tbody></table></div></section>
+<section class="panel" id="businessPanel"><h2>사업 수익·지출 (전체 기록)</h2><p class="muted" id="businessNote">사업 수익 = 기존 운임 합계 − 운송 지출 − 정비 지출. 정비 기록 자체를 한 번만 집계하며 입금·미수금 계산과는 별개입니다. 정비 클라우드 연결이 보류된 동안은 통합 합계도 확인 대기로 표시합니다.</p><div class="stats"><div class="stat"><span>정비 지출</span><strong id="businessMaintenanceCost">확인 대기</strong></div><div class="stat"><span>사업 총지출 (운송 + 정비)</span><strong id="businessTotalCost">확인 대기</strong></div><div class="stat net"><span>사업 수익 (정비 포함)</span><strong id="businessNet">확인 대기</strong></div></div><h3>월별 사업 정산</h3><div class="tablewrap"><table class="maintenance-table"><thead><tr><th>월</th><th>운임</th><th>운송 지출</th><th>정비 지출</th><th>사업 총지출</th><th>사업 수익</th></tr></thead><tbody id="businessMonthly"></tbody></table></div></section>
+
+<section class="panel"><h2>운송 기록 합계 (정비비 차감 전)</h2><p id="dataWarning" class="warning hidden" role="alert"></p><div class="stats"><div class="stat"><span>총매출</span><strong id="totalFare">0원</strong></div><div class="stat"><span>총지출</span><strong id="totalCost">0원</strong></div><div class="stat net"><span>운행 수익 (매출 − 입력 지출)</span><strong id="totalNet">0원</strong></div></div><p class="muted" id="totalsNote">로그인한 계정에 저장된 기록 전체의 합계입니다. 세금·보험료 등 미입력 비용은 포함되지 않습니다.</p></section>
+<section class="panel"><h2>운송 기록 목록</h2><div class="tablewrap"><table><thead><tr><th>날짜</th><th>운송 구간</th><th class="num">운임</th><th class="num">지출</th><th class="num">운행 수익</th><th>메모</th><th>관리</th></tr></thead><tbody id="entries"><tr><td colspan="7">로그인 후 기록이 표시됩니다.</td></tr></tbody></table></div><div class="actions"><button type="button" id="exportCsv" class="secondary" disabled>CSV 파일로 백업</button><button type="button" id="clearAll" class="danger" disabled>전체 기록 삭제</button></div></section>
+<div class="foot"><p class="warning" id="storageNote"><strong>중요:</strong> 처음 사용하기 전에 Firebase 웹 설정값과 Firestore 보안 규칙을 확인하세요. 기록은 로그인한 계정의 클라우드에 저장됩니다. 네트워크 오류에 대비해 CSV 백업도 정기적으로 보관하세요. 공개된 GitHub 코드에 비밀번호나 서비스 계정 비밀키를 넣지 마세요.</p><p class="muted" id="versionNote">동국 트럭커 AI 1.3 · Firebase 클라우드 연동 버전</p></div>
+</div>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
