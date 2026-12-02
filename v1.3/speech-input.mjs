@@ -1,15 +1,27 @@
+// Keep desktop input unchanged; Fold6 may report Android mobile:false on both screens.
+export function installSpeechInput(options) {
+ const {start,stop,status}=options,nav=globalThis.navigator,ua=nav?.userAgent||'',hints=nav?.userAgentData;
+ const phone=!/iPad/i.test(ua)&&(hints?.mobile===true||/Android.*Mobile|iPhone|iPod/i.test(ua));
+ if(phone)return installPhoneSpeech(options);
+ const block=()=>{start.disabled=true;stop.disabled=true;status.textContent='음성 입력은 휴대폰에서만 사용할 수 있습니다. PC에서는 문자로 입력하세요.';};
+ if(!/iPad/i.test(ua)&&/Android/i.test(ua)&&hints?.platform==='Android'&&typeof hints.getHighEntropyValues==='function'){
+  let disposed=false,session=null;start.disabled=true;stop.disabled=true;status.textContent='휴대폰 환경을 확인하고 있습니다.';
+  Promise.resolve().then(()=>hints.getHighEntropyValues(['model'])).then(value=>{
+   if(disposed)return;
+   if(typeof value?.model==='string'&&/^SM-F956[A-Z0-9]*$/i.test(value.model))session=installPhoneSpeech(options);else block();
+  }).catch(()=>{if(!disposed)block();});
+  return {dispose(){disposed=true;session?.dispose();}};
+ }
+ block();return {dispose(){}};
+}
 // Browser Web Speech only. No API key, subscription or automatic language-pack install.
 let cancelActive=null;
-export function installSpeechInput({start,stop,status,target,onFinal,Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition}) {
- // Phone browsers only. Desktop text input and ledger actions stay available.
- const ua=globalThis.navigator?.userAgent||'';
- const phone=!/iPad/i.test(ua)&&(globalThis.navigator?.userAgentData?.mobile===true||/Android.*Mobile|iPhone|iPod/i.test(ua));
- if(!phone){start.disabled=true;stop.disabled=true;status.textContent='음성 입력은 휴대폰에서만 사용할 수 있습니다. PC에서는 문자로 입력하세요.';return {dispose(){}};}
+function installPhoneSpeech({start,stop,status,target,onFinal,Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition}) {
  let recognition=null,timer=null,active=false,transcript='',before='';
  const cancel=()=>{if(recognition){const current=recognition;reset();current.abort();status.textContent='다른 음성 입력을 시작해 이전 입력을 중단했습니다.';}};
  const reset=()=>{active=false;clearTimeout(timer);start.disabled=!Recognition;stop.disabled=true;recognition=null;if(cancelActive===cancel)cancelActive=null;};
  if(!Recognition){start.disabled=true;stop.disabled=true;status.textContent='이 브라우저는 음성 인식을 지원하지 않습니다. 아래에 텍스트를 입력하세요.';return {dispose(){}};}
- status.textContent='정차 상태에서 음성 입력을 누르세요. 인식 결과는 저장 전 수정할 수 있습니다.';stop.disabled=true;
+ start.disabled=false;status.textContent='정차 상태에서 음성 입력을 누르세요. 인식 결과는 저장 전 수정할 수 있습니다.';stop.disabled=true;
  start.addEventListener('click',()=>{
   if(active)return;if(cancelActive)cancelActive();cancelActive=cancel;recognition=new Recognition();recognition.lang='ko-KR';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;transcript='';before=target.value;active=true;start.disabled=true;stop.disabled=false;
   status.textContent='듣는 중입니다. 정차 상태에서 말씀하세요. 최대 30초 후 종료합니다.';
